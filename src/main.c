@@ -321,7 +321,7 @@ void set_activation_env() {
 	const char *action = "import-environment";
 	char *cmd2 = string_printf("systemctl --user %s %s; "
 							   "systemctl --user --no-block start "
-							   "mango-session.target",
+							   "mangocake-session.target",
 							   action, env_keys);
 	if (!cmd2) {
 		mango_error(true, WLR_ERROR, "Failed to allocate command string");

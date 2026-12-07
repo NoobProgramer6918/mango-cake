@@ -1,0 +1,8 @@
+[Desktop Entry]
+Encoding=UTF-8
+Name=Mango Cake
+DesktopNames=mangocake;wlroots
+Comment=mango WM (cake fork)
+Exec=mangocake
+Icon=mango
+Type=Application
