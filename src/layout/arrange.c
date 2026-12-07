@@ -1,6 +1,8 @@
 #include "mango/layout/arrange.h"
+#include "mango/animation/client.h"
 #include "mango/animation/tag.h"
 #include "mango/common/server.h"
+#include "mango/common/util.h"
 #include "mango/dispatch/bind.h"
 #include "mango/input/pointer.h"
 #include "mango/ipc/ipc.h"
@@ -1039,6 +1041,15 @@ void resize_tile_client(Client *gc, bool isdrag, int32_t offsetx,
 			   current_layout->id == FAIR ||
 			   current_layout->id == VERTICAL_FAIR) {
 		resize_tile_grid_fair(gc, isdrag, offsetx, offsety);
+	} else if (current_layout->id == INFINITE) {
+		gc->geom.width =
+			MANGO_MAX(1 + 2 * (int32_t)gc->bw, gc->geom.width + offsetx);
+		gc->geom.height =
+			MANGO_MAX(1 + 2 * (int32_t)gc->bw, gc->geom.height + offsety);
+		gc->geom.x += offsetx / 2;
+		gc->geom.y += offsety / 2;
+		gc->float_geom = gc->geom;
+		resize(gc, gc->geom, (ResizeOpts){.skip_animation = isdrag});
 	}
 }
 
@@ -1281,6 +1292,8 @@ void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
 	m->pertag->dwindle_root[tag] = NULL;
 	m->pertag->scroller_state[tag] = NULL;
 	m->pertag->tab_state[tag] = NULL;
+	m->pertag->inf_cam_x[tag] = 0;
+	m->pertag->inf_cam_y[tag] = 0;
 	tag_ratio_state_reset(m, tag);
 
 	for (i = 0; i < config.tag_rules_count; i++) {
@@ -1311,6 +1324,8 @@ void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
 	m->pertag->ltidxs[dst] = m->pertag->ltidxs[src];
 	m->pertag->scroller_state[dst] = m->pertag->scroller_state[src];
 	m->pertag->tab_state[dst] = m->pertag->tab_state[src];
+	m->pertag->inf_cam_x[dst] = m->pertag->inf_cam_x[src];
+	m->pertag->inf_cam_y[dst] = m->pertag->inf_cam_y[src];
 	tag_ratio_state_move(m, dst, src);
 	tag_gather_reset_slot(m, src);
 }
@@ -1381,6 +1396,41 @@ void tag_gather_apply(Monitor *m) {
 		tag_gather_reset_slot(m, i);
 }
 
+/*
+ * Infinite desktop: each window keeps its own place on an unbounded canvas.
+ * The layout itself never re-tiles; the viewport is moved by shifting every
+ * visible window (see infinite_pan in src/dispatch/bind.c). New windows
+ * cascade from the focused one so they do not open exactly on top of it.
+ */
+static void infinite(Monitor *m) {
+	Client *c;
+	Client *anchor = NULL;
+
+	wl_list_for_each(c, &server.clients, link) {
+		if (c->mon != m || !VISIBLEON(c, m) || !ISTILED(c))
+			continue;
+		if (m->sel == c && c->infinite_placed) {
+			anchor = c;
+			break;
+		}
+		if (!anchor && c->infinite_placed)
+			anchor = c;
+	}
+
+	wl_list_for_each(c, &server.clients, link) {
+		if (c->mon != m || !VISIBLEON(c, m) || !ISTILED(c) ||
+			c->infinite_placed)
+			continue;
+		c->infinite_placed = true;
+		if (!anchor)
+			continue;
+		struct wlr_box geo = c->geom;
+		geo.x = anchor->geom.x + 48;
+		geo.y = anchor->geom.y + 48;
+		client_tile_resize(c, geo, 0);
+	}
+}
+
 Layout overviewlayout = {"󰃇", overview, "overview"};
 
 Layout layouts[] = {
@@ -1404,6 +1454,7 @@ Layout layouts[] = {
 	{"DW", dwindle, "dwindle", DWINDLE},
 	{"F", fair, "fair", FAIR},
 	{"VF", vertical_fair, "vertical_fair", VERTICAL_FAIR},
+	{"I", infinite, "infinite", INFINITE}, // Pannable infinite canvas
 };
 
 bool special_handle_empty_view(Monitor *m, bool from_view) {

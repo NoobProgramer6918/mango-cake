@@ -124,6 +124,9 @@ struct Pertag {
 	struct TagScrollerState *scroller_state[PERTAG_SLOTS];
 	struct TagTabState *tab_state[PERTAG_SLOTS];
 	struct TagRatioState *tag_ratio_state[PERTAG_SLOTS];
+	/* Infinite layout viewport origin on the canvas, per tag. */
+	int32_t inf_cam_x[PERTAG_SLOTS];
+	int32_t inf_cam_y[PERTAG_SLOTS];
 };
 
 bool is_special_active(const Monitor *m);
@@ -133,6 +136,7 @@ uint32_t get_monitor_active_tagset(const Monitor *m);
 Monitor *monitor_from_direction(enum wlr_direction dir);
 Monitor *monitor_from_cycle(int32_t dir);
 bool is_scroller_layout(Monitor *m);
+bool is_infinite_layout(Monitor *m);
 bool is_monocle_layout(Monitor *m);
 bool is_centertile_layout(Monitor *m);
 bool is_overcircle_mode(const Monitor *m);

@@ -997,7 +997,7 @@ static uint32_t client_resize_edge_at(Client *c, struct wlr_surface *surface,
 	if (y >= g->y + g->height - t)
 		edge |= WLR_EDGE_BOTTOM;
 
-	if (edge && !c->isfloating) {
+	if (edge && !c->isfloating && !is_infinite_layout(c->mon)) {
 		if (!ISTILED(c))
 			return 0;
 		edge = tiled_shared_edges(c, edge);
@@ -1026,7 +1026,7 @@ static void pointer_update_resize_cursor(Client *c,
 		edge = client_resize_edge_at(c, surface, server.cursor->x,
 									 server.cursor->y);
 
-	bool floating = edge != 0 && c->isfloating;
+	bool floating = edge != 0 && (c->isfloating || is_infinite_layout(c->mon));
 	bool changed = edge != server.hover_resize_edge ||
 				   floating != server.hover_resize_floating;
 	uint32_t previous = server.hover_resize_edge;
@@ -1116,7 +1116,7 @@ bool pointer_begin_move_resize(Client *gc, uint32_t mode, double x, double y,
 		wlr_cursor_set_xcursor(server.cursor, server.cursor_manager, "grab");
 		break;
 	case CurResize:
-		if (gc->isfloating) {
+		if (gc->isfloating || is_infinite_layout(gc->mon)) {
 			uint32_t resize_edge = edge;
 			if (resize_edge == 0) {
 				int32_t corner = config.drag_corner;
@@ -1428,7 +1428,8 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 						   server.cursor->y, wsov_drop_target);
 		return;
 	} else if (server.cursor_mode == CurResize) {
-		if (server.grab_client->isfloating) {
+		if (server.grab_client->isfloating ||
+			is_infinite_layout(server.grab_client->mon)) {
 			server.grab_client->iscustomsize = 1;
 			Monitor *m = server.grab_client->mon;
 			if (m && m->last_resize_frame != m->frame_serial) {

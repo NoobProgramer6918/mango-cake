@@ -714,6 +714,13 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		(*arg).v = strdup(arg_value);
 	} else if (strcmp(func_name, "switch_layout") == 0) {
 		func = switch_layout;
+	} else if (strcmp(func_name, "infinitepan") == 0) {
+		func = infinite_pan;
+		(*arg).i = parse_direction(arg_value);
+	} else if (strcmp(func_name, "infinitehome") == 0) {
+		func = infinite_home;
+	} else if (strcmp(func_name, "infinitecenter") == 0) {
+		func = infinite_center;
 	} else if (strcmp(func_name, "togglefloating") == 0) {
 		func = toggle_floating;
 	} else if (strcmp(func_name, "togglefullscreen") == 0) {

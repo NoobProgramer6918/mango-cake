@@ -177,6 +177,7 @@ struct Client {
 	int32_t shield_when_capture;
 	bool is_pending_open_animation;
 	bool is_restoring_from_ov;
+	bool infinite_placed;
 	float scroller_proportion;
 	float scroller_stack_proportion;
 	float scroller_old_stack_proportion;

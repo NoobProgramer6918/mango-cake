@@ -1736,6 +1736,11 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 		c->geom = geo;
 		c->geom.width = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.width);
 		c->geom.height = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.height);
+	} else if (is_infinite_layout(c->mon)) {
+		/* Windows may live outside the monitor on the infinite canvas. */
+		c->geom = geo;
+		c->geom.width = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.width);
+		c->geom.height = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.height);
 	} else {
 		c->geom = geo;
 		client_set_bounds(c, bbox);

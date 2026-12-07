@@ -957,6 +957,94 @@ int32_t restore_minimized(const Arg *arg) {
 	return 0;
 }
 
+/* Move the infinite-layout viewport, which means shifting every visible
+ * window by the opposite amount. */
+static void infinite_shift_view(Monitor *m, int32_t dx, int32_t dy) {
+	Client *c;
+
+	if (dx == 0 && dy == 0)
+		return;
+
+	wl_list_for_each(c, &server.clients, link) {
+		if (c->mon != m || !VISIBLEON(c, m) || c->isfullscreen ||
+			c->ismaximizescreen)
+			continue;
+		c->geom.x += dx;
+		c->geom.y += dy;
+		if (c->isfloating) {
+			c->float_geom.x += dx;
+			c->float_geom.y += dy;
+		}
+		resize(c, c->geom, (ResizeOpts){.skip_animation = true});
+	}
+}
+
+int32_t infinite_pan(const Arg *arg) {
+	Monitor *m = server.selected_monitor;
+	int32_t dx = 0, dy = 0;
+
+	if (!m || m->isoverview || !is_infinite_layout(m))
+		return 0;
+
+	switch (arg->i) {
+	case LEFT:
+		dx = m->w.width / 2;
+		break;
+	case RIGHT:
+		dx = -m->w.width / 2;
+		break;
+	case UP:
+		dy = m->w.height / 2;
+		break;
+	case DOWN:
+		dy = -m->w.height / 2;
+		break;
+	default:
+		return 0;
+	}
+
+	uint32_t tag = get_mon_curtag(m);
+	m->pertag->inf_cam_x[tag] -= dx;
+	m->pertag->inf_cam_y[tag] -= dy;
+	infinite_shift_view(m, dx, dy);
+	return 0;
+}
+
+int32_t infinite_home(const Arg *arg) {
+	Monitor *m = server.selected_monitor;
+
+	(void)arg;
+	if (!m || m->isoverview || !is_infinite_layout(m))
+		return 0;
+
+	uint32_t tag = get_mon_curtag(m);
+	infinite_shift_view(m, -m->pertag->inf_cam_x[tag],
+						-m->pertag->inf_cam_y[tag]);
+	m->pertag->inf_cam_x[tag] = 0;
+	m->pertag->inf_cam_y[tag] = 0;
+	return 0;
+}
+
+int32_t infinite_center(const Arg *arg) {
+	Monitor *m = server.selected_monitor;
+	Client *c;
+
+	(void)arg;
+	if (!m || m->isoverview || !is_infinite_layout(m))
+		return 0;
+	c = m->sel;
+	if (!c || c->isfullscreen || c->ismaximizescreen)
+		return 0;
+
+	int32_t dx = m->w.x + m->w.width / 2 - (c->geom.x + c->geom.width / 2);
+	int32_t dy = m->w.y + m->w.height / 2 - (c->geom.y + c->geom.height / 2);
+	infinite_shift_view(m, dx, dy);
+	uint32_t tag = get_mon_curtag(m);
+	m->pertag->inf_cam_x[tag] -= dx;
+	m->pertag->inf_cam_y[tag] -= dy;
+	return 0;
+}
+
 int32_t set_layout(const Arg *arg) {
 	int32_t jk;
 	if (!server.selected_monitor)
