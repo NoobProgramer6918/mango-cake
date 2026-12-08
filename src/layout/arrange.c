@@ -1399,34 +1399,26 @@ void tag_gather_apply(Monitor *m) {
 /*
  * Infinite desktop: each window keeps its own place on an unbounded canvas.
  * The layout itself never re-tiles; the viewport is moved by shifting every
- * visible window (see infinite_pan in src/dispatch/bind.c). New windows
- * cascade from the focused one so they do not open exactly on top of it.
+ * visible window (see infinite_pan in src/dispatch/bind.c). New windows open
+ * at the center of the current viewport, not next to the focused window which
+ * may be anywhere on the canvas; each extra spawn is staggered by
+ * config.infinite_cascade_offset so they do not stack exactly.
  */
 static void infinite(Monitor *m) {
 	Client *c;
-	Client *anchor = NULL;
-
-	wl_list_for_each(c, &server.clients, link) {
-		if (c->mon != m || !VISIBLEON(c, m) || !ISTILED(c))
-			continue;
-		if (m->sel == c && c->infinite_placed) {
-			anchor = c;
-			break;
-		}
-		if (!anchor && c->infinite_placed)
-			anchor = c;
-	}
+	int32_t spawned = 0;
 
 	wl_list_for_each(c, &server.clients, link) {
 		if (c->mon != m || !VISIBLEON(c, m) || !ISTILED(c) ||
 			c->infinite_placed)
 			continue;
 		c->infinite_placed = true;
-		if (!anchor)
-			continue;
 		struct wlr_box geo = c->geom;
-		geo.x = anchor->geom.x + 48;
-		geo.y = anchor->geom.y + 48;
+		geo.x = m->w.x + (m->w.width - geo.width) / 2 +
+			spawned * config.infinite_cascade_offset;
+		geo.y = m->w.y + (m->w.height - geo.height) / 2 +
+			spawned * config.infinite_cascade_offset;
+		spawned++;
 		client_tile_resize(c, geo, 0);
 	}
 }

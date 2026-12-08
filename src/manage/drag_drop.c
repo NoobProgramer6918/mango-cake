@@ -174,8 +174,16 @@ bool client_drag_begin(Client *c, double x, double y) {
 	if (!c || !c->mon)
 		return false;
 
-	if (!c->isfloating)
+	/* Infinite-canvas windows are free already: dragging must move them in
+	 * place. Converting to floating would re-center/resize them to a stored
+	 * float geometry, and the tile-to-tile card path would scale them down and
+	 * leave them resized on drop. */
+	if (is_infinite_layout(c->mon)) {
+		c->drag_to_tile = false;
+		c->iscustomsize = 1;
+	} else if (!c->isfloating) {
 		client_drag_begin_floating(c);
+	}
 
 	/*
 	 * Build the card from the current buffer aspect without resizing the

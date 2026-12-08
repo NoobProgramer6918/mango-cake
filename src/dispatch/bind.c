@@ -959,7 +959,7 @@ int32_t restore_minimized(const Arg *arg) {
 
 /* Move the infinite-layout viewport, which means shifting every visible
  * window by the opposite amount. */
-static void infinite_shift_view(Monitor *m, int32_t dx, int32_t dy) {
+void infinite_shift_view(Monitor *m, int32_t dx, int32_t dy) {
 	Client *c;
 
 	if (dx == 0 && dy == 0)
@@ -986,18 +986,19 @@ int32_t infinite_pan(const Arg *arg) {
 	if (!m || m->isoverview || !is_infinite_layout(m))
 		return 0;
 
+	int32_t step = config.infinite_pan_step;
 	switch (arg->i) {
 	case LEFT:
-		dx = m->w.width / 2;
+		dx = step > 0 ? step : m->w.width / 2;
 		break;
 	case RIGHT:
-		dx = -m->w.width / 2;
+		dx = -(step > 0 ? step : m->w.width / 2);
 		break;
 	case UP:
-		dy = m->w.height / 2;
+		dy = step > 0 ? step : m->w.height / 2;
 		break;
 	case DOWN:
-		dy = -m->w.height / 2;
+		dy = -(step > 0 ? step : m->w.height / 2);
 		break;
 	default:
 		return 0;

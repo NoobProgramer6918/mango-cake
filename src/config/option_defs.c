@@ -673,6 +673,10 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->enable_border_resize = atoi(value);
 	} else if (strcmp(key, "border_resize_size") == 0) {
 		config->border_resize_size = atoi(value);
+	} else if (strcmp(key, "infinite_pan_step") == 0) {
+		config->infinite_pan_step = atoi(value);
+	} else if (strcmp(key, "infinite_cascade_offset") == 0) {
+		config->infinite_cascade_offset = atoi(value);
 	} else if (strcmp(key, "smart_gaps") == 0) {
 		config->smartgaps = atoi(value);
 	} else if (strcmp(key, "monocle_tab_mode") == 0) {
@@ -2680,6 +2684,8 @@ void set_value_default() {
 	config.drag_warp_cursor = 1;
 	config.enable_border_resize = 1;
 	config.border_resize_size = 10;
+	config.infinite_pan_step = 0;
+	config.infinite_cascade_offset = 48;
 
 	config.repeat_rate = 25;
 	config.repeat_delay = 600;
@@ -3000,6 +3006,9 @@ void override_config(void) {
 	config.drag_warp_cursor = CLAMP_INT(config.drag_warp_cursor, 0, 1);
 	config.enable_border_resize = CLAMP_INT(config.enable_border_resize, 0, 1);
 	config.border_resize_size = CLAMP_INT(config.border_resize_size, 0, 50);
+	config.infinite_pan_step = CLAMP_INT(config.infinite_pan_step, 0, 99999);
+	config.infinite_cascade_offset =
+		CLAMP_INT(config.infinite_cascade_offset, 0, 99999);
 	config.focus_cross_monitor = CLAMP_INT(config.focus_cross_monitor, 0, 1);
 	config.focusdir_only_zone_overlap =
 		CLAMP_INT(config.focusdir_only_zone_overlap, 0, 1);

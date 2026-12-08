@@ -72,8 +72,11 @@ Most of them use `m->visible_fake_tiling_clients` and the flags `ISTILED` /
 `infinite` is the exception: its arrange function never re-tiles. Every window keeps
 its own geometry, and the viewport is panned by `infinite_pan` /
 `infinite_home` / `infinite_center` in `src/dispatch/bind.c`, which shift every
-visible window and track a per-tag canvas origin in `pertag->inf_cam_x/y`. `resize()`
+visible window and track a per-tag canvas origin in `pertag->inf_cam_x/y`. The same
+shift helper is used for right-drag camera panning (`pointer_process_motion`). `resize()`
 skips monitor clamping while this layout is active so windows can live off-screen.
+`infinite_pan_step` and `infinite_cascade_offset` live in `config`; `0` pan step means
+half the monitor. New windows open centered on the current viewport.
 
 ## 5. Per-client size state (how ratios persist)
 

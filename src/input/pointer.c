@@ -1223,7 +1223,7 @@ void pointer_end_grab_client(bool follow_pointer) {
 	if (gc->drag_to_tile && config.drag_tile_to_tile) {
 		client_drag_place_tile(gc);
 		gc->float_geom = gc->drag_tile_float_backup_geom;
-	} else if (!border_resize || moved) {
+	} else if (!is_infinite_layout(gc->mon) && (!border_resize || moved)) {
 		apply_window_snap(gc);
 	}
 	gc->drag_to_tile = false;
@@ -1237,6 +1237,28 @@ void pointer_end_grab_client(bool follow_pointer) {
 void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 							double dx, double dy, double dx_unaccel,
 							double dy_unaccel) {
+	/* Infinite-canvas camera drag: no client is grabbed, so move the whole
+	 * viewport and keep the grabbed point under the cursor. */
+	if (server.cursor_mode == CurMove && !server.grab_client) {
+		if (time) {
+			Monitor *pm = server.selected_monitor;
+			double old_x = server.cursor->x, old_y = server.cursor->y;
+			wlr_cursor_move(server.cursor, device, dx, dy);
+			int32_t cdx = (int32_t)lround(server.cursor->x - old_x);
+			int32_t cdy = (int32_t)lround(server.cursor->y - old_y);
+			pointer_cursor_activity();
+			wlr_idle_notifier_v1_notify_activity(server.idle_notifier,
+												 server.seat);
+			infinite_shift_view(pm, cdx, cdy);
+			if (pm && pm->pertag) {
+				uint32_t tag = get_mon_curtag(pm);
+				pm->pertag->inf_cam_x[tag] -= cdx;
+				pm->pertag->inf_cam_y[tag] -= cdy;
+			}
+		}
+		return;
+	}
+
 	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
 	bool move_grab_active = server.cursor_mode == CurMove && server.grab_client;
 	bool wsov_active =
@@ -1830,6 +1852,19 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 
 		mods = keyboard_hard_modifiers();
 
+		/* In the infinite layout SUPER+right-drag pans the canvas instead of
+		 * resizing, since windows move/size freely there. */
+		if (is_infinite_layout(server.selected_monitor) &&
+			CLEANMASK(mods) == CLEANMASK(WLR_MODIFIER_LOGO) &&
+			event->button == BTN_RIGHT) {
+			server.cursor_mode = CurMove;
+			server.grab_client = NULL;
+			server.grab_button = event->button;
+			wlr_cursor_set_xcursor(server.cursor, server.cursor_manager,
+								   "grabbing");
+			return true;
+		}
+
 		for (ji = 0; ji < config.mouse_bindings_count; ji++) {
 			m = &config.mouse_bindings[ji];
 
@@ -1892,6 +1927,14 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 										server.cursor->y))
 			return true;
 		/* If you released any buttons, we exit interactive move/resize mode. */
+		if (server.cursor_mode == CurMove && !server.grab_client) {
+			/* Infinite-canvas camera drag has no grabbed client to end. */
+			server.cursor_mode = CurNormal;
+			server.grab_button = 0;
+			wlr_cursor_set_xcursor(server.cursor, server.cursor_manager,
+								   "default");
+			return true;
+		}
 		if (!server.session_locked && server.cursor_mode != CurNormal &&
 			server.cursor_mode != CurPressed) {
 			pointer_end_grab_client(true);

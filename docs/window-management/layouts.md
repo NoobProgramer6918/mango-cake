@@ -73,7 +73,7 @@ windows. The screen is a viewport over the canvas; panning shifts every visible 
 
 Use `infinitehome` to jump back to the canvas origin and `infinitecenter` to center the
 focused window. Windows opened while this layout is active are cascaded from the
-focused window.
+focused window. Hold `SUPER` and drag with the right mouse button to pan the canvas.
 
 ```ini
 bind=SUPER,t,setlayout,infinite
@@ -87,6 +87,11 @@ bind=SUPER,Down,infinitepan,down
 bind=SUPER,h,infinitehome
 bind=SUPER,c,infinitecenter
 ```
+
+| Setting | Default | Description |
+| :--- | :--- | :--- |
+| `infinite_pan_step` | `0` | Pixels moved per `infinitepan` in the infinite layout. `0` means half the monitor. |
+| `infinite_cascade_offset` | `48` | Stagger between windows spawned in the same viewport-center spot. |
 
 ---
 
