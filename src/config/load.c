@@ -399,18 +399,18 @@ bool parse_config(void) {
 			config_error_store_end();
 			return false;
 		}
-		snprintf(filename, sizeof(filename), "%s/.config/mango/config.conf",
+		snprintf(filename, sizeof(filename), "%s/.config/mangocake/config.conf",
 				 homedir);
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/.config/mango/config.toml",
+			snprintf(filename, sizeof(filename), "%s/.config/mangocake/config.toml",
 					 homedir);
 		}
 
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/mango/config.conf",
+			snprintf(filename, sizeof(filename), "%s/mangocake/config.conf",
 					 SYSCONFDIR);
 			if (access(filename, F_OK) != 0) {
-				snprintf(filename, sizeof(filename), "%s/mango/config.toml",
+				snprintf(filename, sizeof(filename), "%s/mangocake/config.toml",
 						 SYSCONFDIR);
 			}
 		}

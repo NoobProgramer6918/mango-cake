@@ -21,6 +21,7 @@ mangowm supports a variety of layouts that can be assigned per tag.
 - `dwindle`
 - `fair`
 - `vertical_fair`
+- `infinite`
 
 ---
 
@@ -61,6 +62,36 @@ edge_scroller_focus_allow_speed=0.0
 scroller_default_proportion_single=1.0
 scroller_proportion_preset=0.5,0.8,1.0
 ```
+
+---
+
+## Infinite Layout
+
+The Infinite layout is a pannable 2D desktop. Windows keep the position and size they
+were given instead of being re-tiled, and can be moved or resized like floating
+windows. The screen is a viewport over the canvas; panning shifts every visible window.
+
+Use `infinitehome` to jump back to the canvas origin and `infinitecenter` to center the
+focused window. Windows opened while this layout is active are cascaded from the
+focused window. Hold `SUPER` and drag with the right mouse button to pan the canvas.
+
+```ini
+bind=SUPER,t,setlayout,infinite
+
+# Pan the canvas
+bind=SUPER,Left,infinitepan,left
+bind=SUPER,Right,infinitepan,right
+bind=SUPER,Up,infinitepan,up
+bind=SUPER,Down,infinitepan,down
+
+bind=SUPER,h,infinitehome
+bind=SUPER,c,infinitecenter
+```
+
+| Setting | Default | Description |
+| :--- | :--- | :--- |
+| `infinite_pan_step` | `0` | Pixels moved per `infinitepan` in the infinite layout. `0` means half the monitor. |
+| `infinite_cascade_offset` | `48` | Stagger between windows spawned in the same viewport-center spot. |
 
 ---
 

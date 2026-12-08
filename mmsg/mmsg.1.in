@@ -1,12 +1,12 @@
-.TH "mmsg" "1" "2026-05-31" "mmsg @VERSION@" "mmsg manual"
+.TH "mmsgcake" "1" "2026-05-31" "mmsgcake @VERSION@" "mmsgcake manual"
 .SH NAME
-mmsg \- send commands to the mango Wayland compositor and receive JSON responses
+mmsgcake \- send commands to the mangocake Wayland compositor and receive JSON responses
 .SH SYNOPSIS
-\fBmmsg\fR <command> [\fIargs\fR...]
+\fBmmsgcake\fR <command> [\fIargs\fR...]
 .br
-\fBmmsg\fR \-\-help | \-h | help
+\fBmmsgcake\fR \-\-help | \-h | help
 .SH DESCRIPTION
-\fBmmsg\fR connects to a running \fBmango\fR(1) compositor via the UNIX domain socket
+\fBmmsgcake\fR connects to a running \fBmangocake\fR(1) compositor via the UNIX domain socket
 specified by the \fIMANGO_INSTANCE_SIGNATURE\fR environment variable. It sends
 the given command and prints the JSON reply to standard output. In \fBwatch\fR
 mode it keeps the connection open and prints a stream of updates as they
@@ -78,11 +78,11 @@ specific client.
 Examples:
 .RS
 .IP \(bu 2
-\fBmmsg dispatch togglefloating\fR
+\fBmmsgcake dispatch togglefloating\fR
 .IP \(bu 2
-\fBmmsg dispatch movewin,10,100\fR
+\fBmmsgcake dispatch movewin,10,100\fR
 .IP \(bu 2
-\fBmmsg dispatch movewin,10,100 client,4\fR
+\fBmmsgcake dispatch movewin,10,100 client,4\fR
 .RE
 .SS "Persistent streams (watch)"
 \fBWatch\fR commands keep the connection open and continuously output JSON
@@ -124,8 +124,8 @@ Stream last open surface changes for a specific monitor (or the focused one).
 .SH ENVIRONMENT
 .TP
 \fIMANGO_INSTANCE_SIGNATURE\fR
-Path to the compositor's IPC socket. Set automatically by \fBmango\fR(1).
-If unset, \fBmmsg\fR prints an error and exits.
+Path to the compositor's IPC socket. Set automatically by \fBmangocake\fR(1).
+If unset, \fBmmsgcake\fR prints an error and exits.
 .SH EXIT STATUS
 .TP
 \fB0\fR
@@ -134,6 +134,6 @@ Success (or help message printed).
 \fBEXIT_FAILURE\fR
 An error occurred (connection refused, send/receive error, etc.).
 .SH SEE ALSO
-\fBmango\fR(1)
+\fBmangocake\fR(1)
 .SH BUGS
 Report issues at the project's issue tracker.

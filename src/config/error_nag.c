@@ -321,17 +321,17 @@ static void nag_spawn(void) {
 		if (server.selected_monitor && server.selected_monitor->wlr_output)
 			out = server.selected_monitor->wlr_output->name;
 		if (out && edit)
-			execlp("mangonag", "mangonag", "-o", out, "-t", "error", "-e",
+			execlp("mangocakenag", "mangocakenag", "-o", out, "-t", "error", "-e",
 				   "top", "-l", "-s", "Close", "-b", "Edit", edit,
 				   (char *)NULL);
 		else if (out)
-			execlp("mangonag", "mangonag", "-o", out, "-t", "error", "-e",
+			execlp("mangocakenag", "mangocakenag", "-o", out, "-t", "error", "-e",
 				   "top", "-l", "-s", "Close", (char *)NULL);
 		else if (edit)
-			execlp("mangonag", "mangonag", "-t", "error", "-e", "top", "-l",
+			execlp("mangocakenag", "mangocakenag", "-t", "error", "-e", "top", "-l",
 				   "-s", "Close", "-b", "Edit", edit, (char *)NULL);
 		else
-			execlp("mangonag", "mangonag", "-t", "error", "-e", "top", "-l",
+			execlp("mangocakenag", "mangocakenag", "-t", "error", "-e", "top", "-l",
 				   "-s", "Close", (char *)NULL);
 		_exit(127);
 	}

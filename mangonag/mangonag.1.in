@@ -1,12 +1,12 @@
-.TH "mangonag" "1" "2026-10-04" "mangonag @VERSION@" "mangonag manual"
+.TH "mangocakenag" "1" "2026-10-04" "mangocakenag @VERSION@" "mangocakenag manual"
 .SH NAME
-mangonag \- show a nag/notification bar on the mango Wayland compositor
+mangocakenag \- show a nag/notification bar on the mangocake Wayland compositor
 .SH SYNOPSIS
-\fBmangonag\fR [\fIoptions\fR]
+\fBmangocakenag\fR [\fIoptions\fR]
 .br
-\fBmangonag\fR \-\-help | \-h
+\fBmangocakenag\fR \-\-help | \-h
 .SH DESCRIPTION
-\fBmangonag\fR connects to a running \fBmango\fR(1) compositor and displays a
+\fBmangocakenag\fR connects to a running \fBmangocake\fR(1) compositor and displays a
 single nag bar on a layer surface. It is used to surface messages such as
 configuration errors (see the compositor's config error nag) and can also be
 invoked directly to show custom notifications. The bar is anchored to the top
@@ -81,7 +81,7 @@ set, otherwise the first available of \fBfoot\fR, \fBalacritty\fR,
 Terminal used for terminal buttons.
 .TP
 \fIWAYLAND_DISPLAY\fR
-Wayland display to connect to. Set automatically inside a \fBmango\fR(1)
+Wayland display to connect to. Set automatically inside a \fBmangocake\fR(1)
 session.
 .SH EXIT STATUS
 .TP
@@ -91,6 +91,6 @@ Success (or help message printed).
 \fBEXIT_FAILURE\fR
 An error occurred (failed to connect to the compositor, missing globals, etc.).
 .SH SEE ALSO
-\fBmango\fR(1), \fBmmsg\fR(1), \fBsh\fR(1)
+\fBmangocake\fR(1), \fBmmsgcake\fR(1), \fBsh\fR(1)
 .SH BUGS
 Report issues at the project's issue tracker.

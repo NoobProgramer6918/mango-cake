@@ -31,6 +31,10 @@ mousebind=SUPER+CTRL,btn_right,killclient
 mousebind=NONE,code:273,togglemaximizescreen,0
 ```
 
+In the `infinite` layout, `SUPER`+right-drag pans the canvas instead of resizing the
+window under the cursor. Windows there resize via their borders or `SUPER`+left-drag
+corners.
+
 ---
 
 ## Axis Bindings
