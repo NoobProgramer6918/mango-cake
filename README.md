@@ -14,6 +14,11 @@
 
 ---
 
+> [!WARNING]
+> This project is for personal use and mainly coded by AI,
+certain features may break, etc.
+Don't count on stability.
+
 https://github.com/user-attachments/assets/bb83004a-0563-4b48-ad89-6461a9b78b1f
 
 https://github.com/user-attachments/assets/0e480a7d-b0c3-459c-97d2-96aabd58667c
