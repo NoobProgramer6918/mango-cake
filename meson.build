@@ -15,12 +15,19 @@ endif
 prefix = get_option('prefix')
 sysconfdir = get_option('sysconfdir')
 
-# If sysconfdir starts with prefix, strip the prefix.
-if sysconfdir.startswith(prefix) and not is_nixos
-  sysconfdir = sysconfdir.substring(prefix.length())
-  # Ensure sysconfdir is an absolute path.
+if not is_nixos
+  # sysconfdir defaults to the relative "etc", which meson would install
+  # under prefix; make it absolute so config lands in /etc.
   if not sysconfdir.startswith('/')
     sysconfdir = '/' + sysconfdir
+  endif
+  # If sysconfdir starts with prefix, strip the prefix.
+  if sysconfdir.startswith(prefix)
+    sysconfdir = sysconfdir.substring(prefix.length())
+    # Ensure sysconfdir is an absolute path.
+    if not sysconfdir.startswith('/')
+      sysconfdir = '/' + sysconfdir
+    endif
   endif
 endif
 
@@ -77,7 +84,7 @@ c_args = [
   '-DWLR_USE_UNSTABLE',
   '-D_POSIX_C_SOURCE=200809L',
   '-DVERSION="@0@"'.format(version_with_hash),
-  '-DSYSCONFDIR="@0@"'.format('/etc'),
+  '-DSYSCONFDIR="@0@"'.format(sysconfdir),
 ]
 
 if libscenefx_dep.found()
@@ -111,7 +118,7 @@ mango_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdo
 
 mango_inc = include_directories('.', 'include')
 
-executable('mango',
+executable('mangocake',
   mango_sources,
 
   wayland_sources,
@@ -154,7 +161,7 @@ wayland_scanner_private_code = generator(
 )
 
 # use generator in mmsg target
-executable('mmsg',
+executable('mmsgcake',
   'mmsg/mmsg.c',
   'src/config/error_store.c',
   'src/common/log.c',
@@ -209,7 +216,7 @@ mangonag_xdg_proto_c = custom_target('mangonag-xdg-shell-private-code',
   command : [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
 )
 
-executable('mangonag',
+executable('mangocakenag',
   'mangonag/mangonag.c',
   mangonag_proto_h,
   mangonag_proto_c,
@@ -239,16 +246,16 @@ executable('mangonag',
 mandir = get_option('mandir')
 desktop_install_dir = join_paths(prefix, 'share/wayland-sessions')
 portal_install_dir = join_paths(prefix, 'share/xdg-desktop-portal')
-install_data('assets/mango.desktop', install_dir : desktop_install_dir)
-install_data('assets/mango-portals.conf', install_dir : portal_install_dir)
-install_data('assets/config.conf', install_dir : join_paths(sysconfdir, 'mango'))
-install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'mango'))
+install_data('assets/mangocake.desktop', install_dir : desktop_install_dir)
+install_data('assets/mangocake-portals.conf', install_dir : portal_install_dir)
+install_data('assets/config.conf', install_dir : join_paths(sysconfdir, 'mangocake'))
+install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'mangocake'))
 
-# Ship mango-session.target so that systemd user services declaring
+# Ship mangocake-session.target so that systemd user services declaring
 # WantedBy=graphical-session.target (portals, panels, ...) are started together
-# with the session. mango activates the target itself, see
+# with the session. mangocake activates the target itself, see
 # set_activation_env() in src/main.c
-install_data('assets/mango-session.target',
+install_data('assets/mangocake-session.target',
   install_dir : join_paths(prefix, 'lib/systemd/user'))
 
 # generate the mmsg man page at build time so the version always
@@ -258,7 +265,7 @@ mmsg_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
     input : 'mmsg/mmsg.1.in',
-    output : 'mmsg.1',
+    output : 'mmsgcake.1',
     configuration : mmsg_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
@@ -271,7 +278,7 @@ mangonag_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
     input : 'mangonag/mangonag.1.in',
-    output : 'mangonag.1',
+    output : 'mangocakenag.1',
     configuration : mangonag_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),

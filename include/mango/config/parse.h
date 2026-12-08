@@ -479,6 +479,10 @@ typedef struct {
 	int32_t drag_warp_cursor;
 	int32_t enable_border_resize;
 	int32_t border_resize_size;
+	/* Infinite layout: camera pan step (0 = half the monitor) and the
+	 * cascade offset for newly placed windows. */
+	int32_t infinite_pan_step;
+	int32_t infinite_cascade_offset;
 
 	/* keyboard */
 	int32_t repeat_rate;

@@ -178,6 +178,9 @@ It is formed by tag numbers `1`–`9`, optionally combined with `|`.
 | :--- | :--- | :--- |
 | `setlayout` | `name` | Switch to layout (e.g., `scroller`, `tile`). |
 | `switch_layout` | - | Cycle through available layouts. |
+| `infinitepan` | `left/right/up/down` | Pan the canvas in the `infinite` layout. |
+| `infinitehome` | - | Return the `infinite` layout viewport to the canvas origin. |
+| `infinitecenter` | - | Center the focused window in the `infinite` layout. |
 | `incnmaster` | `+1/-1` | Increase/Decrease number of master windows. |
 | `setmfact` | `+0.05` | Increase/Decrease master area size. |
 | `set_proportion` | `float` | Set scroller window proportion (0.0–1.0). |

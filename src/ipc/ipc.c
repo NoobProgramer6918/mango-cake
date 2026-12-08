@@ -1379,7 +1379,7 @@ void ipc_init(struct wl_event_loop *loop) {
 	if (!xdg_runtime)
 		return;
 
-	snprintf(ipc_socket_path, sizeof(ipc_socket_path), "%s/mango-%d.sock",
+	snprintf(ipc_socket_path, sizeof(ipc_socket_path), "%s/mangocake-%d.sock",
 			 xdg_runtime, getpid());
 
 	ipc_socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
